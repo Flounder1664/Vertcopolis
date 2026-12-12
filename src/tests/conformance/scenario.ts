@@ -5,7 +5,6 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FacilityKind, GameMode } from "@verticopolis/engine/model/types";
 import type { FilmPolicy } from "@verticopolis/engine/port/commands";
-import { reloadChanged } from "./reloadCheck";
 import { digest } from "./canonical";
 import { check, own, type Spec } from "./scenarioSchema";
 export type { Spec } from "./scenarioSchema";
@@ -356,7 +355,7 @@ function apply(
       const crowdBefore = e.crowdDigest();
       carry(drainChecked(e));
       const loaded = e.reload();
-      if (reloadChanged(before, loaded.stateView())) {
+      if (digest(before) !== digest(loaded.stateView())) {
         loaded.free?.();
         throw new Error("reload changed the saved state");
       }
