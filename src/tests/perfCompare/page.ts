@@ -248,10 +248,12 @@ export function stashSave(arg: { name: string; save: string }): number {
  * directly with the Node check's. Both engines' saves pass through the same
  * JSON.parse and the same printer here. The save must list every floor tile
  * on its own, as `serializeUnfolded()` writes it (the state view's form); a
- * version 11 save's floor runs would hash differently. The save's `crowd`,
- * `dispatch` and `housekeeping` keys are left out, as the engine's state view
- * leaves them out; the Node check compares the crowd with the conformance
- * crowd digest.
+ * version 11 save's floor runs would hash differently. The keys the
+ * engine's state view leaves out (`state_view` in the engine's
+ * `src/snapshot.rs`: the crowd, the cars' timers, the housekeeping tallies,
+ * the day's move-ins, the period marks, the elevators' load, the notices
+ * already shown and the milestone check's mark) are left out here too; the
+ * Node check compares the crowd with the conformance crowd digest.
  */
 export async function digestStashed(key: string): Promise<string> {
   const w = window as any;
@@ -266,12 +268,19 @@ export async function digestStashed(key: string): Promise<string> {
       .sort();
     return `{${keys.map((k) => `${JSON.stringify(k)}:${stable(o[k])}`).join(",")}}`;
   };
-  const {
-    crowd: _crowd,
-    dispatch: _dispatch,
-    housekeeping: _housekeeping,
-    ...data
-  } = (typeof save === "string" ? JSON.parse(save) : save) as Record<string, unknown>;
+  const data = { ...((typeof save === "string" ? JSON.parse(save) : save) as Record<string, unknown>) };
+  // Inline: the page runs this function's own text, without the module.
+  const leftOut = [
+    "crowd",
+    "dispatch",
+    "housekeeping",
+    "moveIns",
+    "periodMarks",
+    "elevatorLoad",
+    "nudged",
+    "milestonesChecked",
+  ];
+  for (const name of leftOut) delete data[name];
   if (Array.isArray(data.log)) data.log = (data.log as Record<string, unknown>[]).map(({ text: _t, ...rest }) => rest);
   const ev = data.events as { pending?: Record<string, unknown> | null } | undefined;
   if (ev?.pending) {
