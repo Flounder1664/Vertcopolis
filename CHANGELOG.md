@@ -25,6 +25,14 @@ prompt already tells players it is an engine update and shows the new version.
 Entries below 1.51.1 were curated from the commit history after the fact, so they
 are documentation only: no build that a client fetches carries them.
 
+## 4.19.3
+
+- Set all now says "Set 1 office" rather than "Set 1 offices" when it changes one room.
+- A movie theater with no films no longer shows an empty row on its card.
+- The Rename button on a room card no longer sticks out past the card in a wide font.
+- A tower you reopen no longer shows a parking, waste, stranded floor or metro platform notice it had already shown.
+- A milestone reached shortly before you save and reopen is now announced at the end of that day, as it would have been without the reload.
+
 ## 4.19.2
 
 - The elevator Schedule dialog's Waiting Car Response and Standard Floor Departure stop exactly where the game limits them.
