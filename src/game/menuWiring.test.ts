@@ -3,6 +3,7 @@ import { drawFragment, drawElement, mountPage } from "../ui/testing/litTestUtils
 import { patchTopBar } from "../ui/topBar";
 import { html } from "lit-html";
 import type { GameApp } from "../main";
+import { OTHER_GAME_NAME } from "../ui/otherGameLink";
 
 const map = vi.hoisted(() => ({ open: false, set: vi.fn() }));
 const files = vi.hoisted(() => ({ showOpenDialog: vi.fn(), showSaveAsDialog: vi.fn() }));
@@ -336,6 +337,23 @@ describe("wireMenus", () => {
     wireMenus(fakeApp().app);
     expect($("mb-sponsor").hidden).toBe(true);
     expect($("mb-sponsor").hasAttribute("href")).toBe(false);
+  });
+
+  it("the other game's item runs what the game registers for it, shows with Sponsor and leaves with it", () => {
+    wireMenus(fakeApp().app);
+    const item = $("mb-other-game");
+    expect(item.hidden).toBe(false);
+    expect(item.hasAttribute("href")).toBe(false);
+    expect(item.textContent).toContain(`${OTHER_GAME_NAME}…`);
+    const open = vi.fn();
+    onMenuItem("mb-other-game", open);
+    item.click();
+    expect(open).toHaveBeenCalledOnce();
+    expect(sponsor.track).not.toHaveBeenCalledWith("sponsor_click", "menu");
+    sponsor.offered = false;
+    mount();
+    wireMenus(fakeApp().app);
+    expect($("mb-other-game").hidden).toBe(true);
   });
 
   it("on the title screen, the menus that need a tower leave the bar, the items that need one gray, and New Tower presses the title screen's own button", async () => {

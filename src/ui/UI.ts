@@ -180,6 +180,7 @@ export class UI {
     onMenuItem("btn-settings", () => this.showSettings());
     onMenuItem("btn-help", () => this.showHelp("game_menu"));
     onMenuItem("btn-about", () => this.showAbout());
+    onMenuItem("mb-other-game", () => this.showOtherGame("menu"));
     this.el.modeBadge.addEventListener("click", (e) => help.showModeHelp(this, e)); // "tell me more"
     help.wireHelpTopics(this); // the problem lines' Help links and F1
     help.wireHelpBar(this); // a game-opened Help page's bar (#2035)
@@ -439,6 +440,11 @@ export class UI {
   }
   showAbout(): void {
     help.showAbout(this);
+  }
+  /** The window about our other game, from the Help menu or the title
+   *  screen's news line. */
+  showOtherGame(source: help.OtherGameSource): void {
+    help.showOtherGame(this, source);
   }
   showCompare(): void {
     help.showCompare(this);

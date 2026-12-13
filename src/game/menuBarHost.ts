@@ -76,6 +76,7 @@ export function drawMenuBar(doc: Document = document): MenuBar | null {
   const model = gameMenuModel({
     sponsorUrl: sponsorOffered() ? SPONSOR_URL : null,
     onSponsor: () => trackAppAction("sponsor_click", "menu"),
+    otherGameOffered: sponsorOffered(),
     pick: (id) => (event) => {
       for (const run of actions.get(id) ?? []) run(event);
     },

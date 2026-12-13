@@ -158,6 +158,13 @@ export type AppActionName =
   // game's Help menu) or `help` (any help site link to the Sponsors page). NOT latched, like install_offer. It
   // counts the tap only; whether anyone went on to sponsor is never known here.
   | "sponsor_click"
+  // The window about our other game (owner, 2026-12-13) opening, and a tap
+  // on its See it on itch.io button. `detail` carries where the window was
+  // opened from: `menu` (the Help menu) or `title` (the title screen's news
+  // line). NOT latched, like sponsor_click. A tap is counted with no
+  // destination: whether anyone went on to buy is never known here.
+  | "other_game_open"
+  | "other_game_click"
   // The version 4 windows and cards (owner, 2026-11-14, with the menu events).
   // `window_close` is a player's press on a Tower Info, Bulletin or Map
   // window's ✕, `detail` `tower`, `bulletin` or `map`; `window_move` is the
