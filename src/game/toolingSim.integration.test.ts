@@ -302,6 +302,18 @@ describe.skipIf(!hasWasmPackage())("the tooling harnesses' tower", () => {
     expect(bulletin(a.ui.resetLog.mock.calls[1][0].port)).toEqual(held);
   });
 
+  it("adopts the milestones an edited tower meets when it loads, so none is announced", async () => {
+    const { app: a } = app();
+    const live = toolingSim(a)!;
+    // A star write skips the milestone check; the engine's save marks its
+    // milestones checked, which a harness load must not keep (engine 1.70.0).
+    live.star = 5;
+    await Promise.resolve();
+    live.tick(1500);
+    const lines = bulletin(a.enginePort as unknown as HudSource["port"]);
+    expect(lines.filter((line) => line?.includes("Milestone:"))).toEqual([]);
+  });
+
   it("reads the engine again at syncSim with nothing pending", () => {
     const { app: a, engine } = app();
     const sim = toolingSim(a)!;

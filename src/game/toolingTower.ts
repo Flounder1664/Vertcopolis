@@ -1,5 +1,6 @@
 import type { SerializedGame, Transport, Unit } from "@verticopolis/engine/model/types";
 import { unfoldFloorRuns } from "@verticopolis/engine/model/floorRuns";
+import { withMilestonesUnchecked } from "./toolingMilestones";
 
 /**
  * The tower the tooling harnesses (the screenshot scenes and the e2e specs)
@@ -286,7 +287,7 @@ export class ToolingTower {
     const [hour, day, month, quarter] = from.loopMemos();
     const own = target === this.port;
     if (own) this.host?.beforeLoad();
-    if (target.restore(text)[0] !== 1)
+    if (target.restore(withMilestonesUnchecked(text))[0] !== 1)
       throw new Error(`the engine refused the harness's tower: ${target.lastReason() ?? "no reason given"}`);
     target.seedElevatorTelemetry(telemetry);
     target.seedLoopMemos(hour, day, month, quarter);
