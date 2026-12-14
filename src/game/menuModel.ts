@@ -21,6 +21,7 @@ import type {
   MenuItemModel,
   MenuSeparatorModel,
 } from "@verticopolis/components/windows/menuBar";
+import { OTHER_GAME_NAME } from "../ui/otherGameLink";
 
 const sep = (id?: string, className?: string, hidden?: boolean): MenuSeparatorModel => ({
   kind: "separator",
@@ -46,11 +47,14 @@ const deskItem = (id: string, win: string, label: string, checked: boolean): Men
 });
 
 /** What the bar needs from the page: where Sponsor goes, if it is offered
- *  at all, and what its pick reports. */
+ *  at all, what its pick reports, and whether the other game's item shows. */
 export interface GameMenuOptions {
   /** GitHub Sponsors, or null where Sponsor is left out (the Android app). */
   readonly sponsorUrl: string | null;
   readonly onSponsor: () => void;
+  /** Whether the item that opens the window about our other game shows: it
+   *  is left out wherever Sponsor is. */
+  readonly otherGameOffered: boolean;
   /** The pick handler for item `id`: menuBarHost.ts runs the actions the
    *  game registered for it. */
   readonly pick: (id: string) => (event: MouseEvent) => void;
@@ -68,12 +72,12 @@ function withPicks<E extends MenuEntryModel>(entries: readonly E[], pick: GameMe
 }
 
 /** The bar as the page first draws it. */
-export function gameMenuModel({ sponsorUrl, onSponsor, pick }: GameMenuOptions): MenuBarModel {
-  const model = gameMenus({ sponsorUrl, onSponsor });
+export function gameMenuModel({ pick, ...links }: GameMenuOptions): MenuBarModel {
+  const model = gameMenus(links);
   return { ...model, menus: model.menus.map((menu) => ({ ...menu, items: withPicks(menu.items, pick) })) };
 }
 
-function gameMenus({ sponsorUrl, onSponsor }: Omit<GameMenuOptions, "pick">): MenuBarModel {
+function gameMenus({ sponsorUrl, onSponsor, otherGameOffered }: Omit<GameMenuOptions, "pick">): MenuBarModel {
   return {
     id: "menubar",
     label: "Game menu",
@@ -201,6 +205,9 @@ function gameMenus({ sponsorUrl, onSponsor }: Omit<GameMenuOptions, "pick">): Me
             target: "_blank",
             rel: "noopener noreferrer",
           },
+          // The window about our other game (UI.showOtherGame), wherever
+          // Sponsor shows.
+          { id: "mb-other-game", label: `${OTHER_GAME_NAME}…`, ...(otherGameOffered ? {} : { hidden: true }) },
           // About opens About this game: the version, the diagnostics,
           // Report a problem and the privacy link.
           { id: "btn-about", label: "About Verticopolis…" },

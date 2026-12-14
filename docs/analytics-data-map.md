@@ -354,12 +354,13 @@ renames a file on the player's computer (owner, 2026-11-15).
 `app_action` `title_pick` counts a press on a title-screen button (owner,
 2026-11-16), on a phone or a computer alike. `detail` is the button:
 `continue`, `open` (Open Tower…), `new` (New Tower), `help` (How to Play),
-`mute` (the speaker corner button), `install` or `sponsor`. Continue counts
+`mute` (the speaker corner button), `install`, `sponsor` or `other_game` (the
+news line's link to the window about our other game). Continue counts
 however it was chosen: its button, Escape, or a click on the title
 screen's empty background (on the 1994 desk that is the title window's own
 empty face or poster; a click on the desk outside it does nothing). Each button's own event still follows (`files_open`
 `open_title`, `help_open`, `mute`, `install_offer` `splash`, `sponsor_click`
-`splash`; New Tower's `new_game_started` once the tower is founded), so a
+`splash`, `other_game_open` `title`; New Tower's `new_game_started` once the tower is founded), so a
 command's total stays its own event and `title_pick` says what people did on
 the title screen. A menu item that presses a title button for the player (File
 > New… and Options > Sound on the title screen, or the desk's Start
@@ -454,6 +455,10 @@ by `detail`.
 
 `app_action` `sponsor_click` counts a tap on a link to the GitHub Sponsors page (owner, 2026-11-14). `detail` is `splash` for the title screen's corner link, `menu` for the menu bar's Help > Sponsor Verticopolis, or `help` for any help site link to that page (the sidebar's "Sponsor Verticopolis" entry and the front page's text). It is the tap only: whether anyone went on to sponsor is never known here, and the Android app shows no Sponsor link. It is not latched, so read taps, or sessions that tapped, and say which. A click, keyboard Enter or middle-click counts; a link opened from the right-click menu does not. The "Sponsor link taps" dashboard tile splits it by `detail`.
 
+## The window about our other game
+
+`app_action` `other_game_open` counts the window about our other game opening, and `other_game_click` a tap on its See it on itch.io button, which opens the game's store page in a new tab (owner, 2026-12-13). `detail` is where the window was opened from: `menu` for the menu bar's Help menu item or `title` for the title screen's news line. Neither carries a destination, campaign tag or other identifier, and the button adds none to the address. A tap is the tap only: whether anyone went on to buy is never known here. The window is offered wherever the Sponsor link is, so the Android app and the desktop build offer none. Neither is latched, so read opens and taps, or sessions that opened or tapped, and say which. Offline the button opens nothing and counts nothing. The "Other game window" dashboard tile shows both, split by `action` and `detail`.
+
 ## Page not found
 
 The "page not found" page (`src/404.html`) reports two `app_action` codes, so a broken link people follow shows up beside the pages that work. Neither carries the missing address: a mistyped path can hold anything a person typed or pasted.
@@ -486,7 +491,7 @@ never the name).
 | `via` (open) | `click`, `keys`, `alt` | A click on a title, the keyboard on a focused title, or Alt with the underlined letter |
 | `via` (pick) | `pointer`, `keys` | A mouse, pen or finger, or the keyboard |
 | `screen` | `title`, `tower` | Over the title screen, or over a tower |
-| `item` | `new_tower`, `quick_save`, `close`, `import`, `export`, `install_app`, `undo`, `redo`, `tower_info`, `map`, `statistics`, `rename`, `fire_rescue`, `exterminator`, `rules`, `tools`, `bulletin`, `status_bar`, `full_screen`, `settings`, `sound`, `screen_saver`, `appearance`, `control_panel`, `manual`, `compare`, `replay`, `sponsor`, `about`, `window_tools`, `window_info`, `window_map`, `window_bulletin`, `window_tower_info`, `recent_1` to `recent_5`, `recent_none`, `other` | The item, by a code that does not change with its label (`MENU_ITEM_CODES`) |
+| `item` | `new_tower`, `quick_save`, `close`, `import`, `export`, `install_app`, `undo`, `redo`, `tower_info`, `map`, `statistics`, `rename`, `fire_rescue`, `exterminator`, `rules`, `tools`, `bulletin`, `status_bar`, `full_screen`, `settings`, `sound`, `screen_saver`, `appearance`, `control_panel`, `manual`, `compare`, `replay`, `sponsor`, `other_game`, `about`, `window_tools`, `window_info`, `window_map`, `window_bulletin`, `window_tower_info`, `recent_1` to `recent_5`, `recent_none`, `other` | The item, by a code that does not change with its label (`MENU_ITEM_CODES`) |
 | `browsed` | a count | Menus the trip showed, the last one included |
 | `after` | an `item` code or `none` | The page life's previous real pick, so a breakdown shows what follows what without a paths query. A grayed click never becomes the next pick's `after` |
 | `grayed` | `true`, `false` | The item was grayed out, so nothing happened |

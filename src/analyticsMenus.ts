@@ -61,6 +61,7 @@ export const MENU_ITEM_CODES = {
   "mb-compare": "compare",
   "mb-replay": "replay",
   "mb-sponsor": "sponsor",
+  "mb-other-game": "other_game",
   "btn-about": "about",
 } as const;
 

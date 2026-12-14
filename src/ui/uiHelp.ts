@@ -4,6 +4,8 @@ import type { ModalView } from "@verticopolis/components/windows/uiModal";
 import type { UI } from "./UI";
 import { HelpPause, PAUSED_FOR_HELP } from "./helpPause";
 import { aboutTemplate } from "./templates/about";
+import { otherGameTemplate } from "./templates/otherGame";
+import { OTHER_GAME_URL } from "./otherGameLink";
 import { compareModalTemplate, towerRulesModalTemplate } from "./templates/compare";
 import { fromGameHref, type GameHelpSource } from "./fromGame";
 import { isSplashUp } from "../game/interactionState";
@@ -348,6 +350,31 @@ export function showAbout(ui: UI): void {
   finishAbout = finish;
   wirePrivacyLink(ui, box);
   wireReportLink(ui, box);
+}
+
+/** Where the window about our other game was opened from: the Help menu or
+ *  the title screen's news line. */
+export type OtherGameSource = "menu" | "title";
+
+/** The window about our other game: its cover, what it is, and See it on
+ *  itch.io, which opens the store page in a new tab and holds the pause
+ *  until the player is back. Opening it counts `other_game_open` and the
+ *  store button `other_game_click`, each with where the window came from. */
+export function showOtherGame(ui: UI, source: OtherGameSource): void {
+  trackAppAction("other_game_open", source);
+  const { box } = openHelpDialog(ui, otherGameTemplate(OTHER_GAME_URL));
+  const link = box.querySelector<HTMLAnchorElement>('a[data-act="store"]');
+  const status = box.querySelector<HTMLElement>(".help-links-status");
+  link?.addEventListener("click", (e) => {
+    if (!navigator.onLine) {
+      e.preventDefault();
+      if (status)
+        status.textContent = "The store page needs an internet connection. Try again once you are back online.";
+      return;
+    }
+    trackAppAction("other_game_click", source);
+    leaveForTab(ui, e);
+  });
 }
 
 /** GitHub's bug form, prefilled with what About this game shows as it opens. */

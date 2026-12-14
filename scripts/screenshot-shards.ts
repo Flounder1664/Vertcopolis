@@ -169,6 +169,10 @@ export const SHARDS: Record<string, string[]> = {
   // Cancel, and on a phone; DOM stills over the default new tower, its own
   // shard as new features get.
   "previous-versions": ["previous-versions", "previous-versions-mobile"],
+  // The window about our other game (owner, 2026-12-13): the Help menu with
+  // its item and the window on a computer and a phone, DOM stills over the
+  // default new tower; its own shard, as new features get.
+  "other-game": ["other-game", "other-game-mobile"],
   // The elevator schedule's Auto box (owner, 2026-11-17): ticked on a
   // measured shaft, waiting on a new one, and on a phone; DOM stills over
   // the small frozen schedule tower, its own shard as new features get.

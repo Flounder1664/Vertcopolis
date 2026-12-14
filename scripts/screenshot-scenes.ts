@@ -26,6 +26,7 @@
  *   - scenes/splitLot.ts: two Modern towers joined by the street.
  *   - scenes/frontDoors.ts: each Modern tower's own front door.
  *   - scenes/desk.ts: the 1994 desk, its title window and the sunrise startup.
+ *   - scenes/otherGame.ts: the Help menu's window about our other game.
  * The Node-side drivers (fixture load, star assertions) live in
  * screenshot-scenes-drivers.ts. Keep every file ERASABLE.
  */
@@ -59,6 +60,7 @@ import { DESK_SCENES } from "./scenes/desk.ts";
 import { APPEARANCE_SCENES } from "./scenes/appearance.ts";
 import { STAR_UP_SCENES } from "./scenes/starUp.ts";
 import { TRAFFIC_JUMP_SCENES } from "./scenes/trafficJump.ts";
+import { OTHER_GAME_SCENES } from "./scenes/otherGame.ts";
 
 export const SCENES: Scene[] = [
   ...SHOWCASE_SCENES,
@@ -90,4 +92,5 @@ export const SCENES: Scene[] = [
   ...STAR_UP_SCENES,
   ...FRONT_DOOR_SCENES,
   ...TRAFFIC_JUMP_SCENES,
+  ...OTHER_GAME_SCENES,
 ];
