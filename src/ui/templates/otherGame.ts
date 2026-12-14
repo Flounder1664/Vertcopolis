@@ -1,6 +1,7 @@
 import { html } from "lit-html";
 import type { ModalView } from "@verticopolis/components/windows/uiModal";
 import cover from "./otherGameCover.jpg";
+import cover2x from "./otherGameCover@2x.jpg";
 import { OTHER_GAME_NAME } from "../otherGameLink";
 
 /**
@@ -11,15 +12,16 @@ import { OTHER_GAME_NAME } from "../otherGameLink";
  * the tower while it is open and wires the actions by `data-act`; this
  * template stays presentational.
  *
- * The cover is a plain JPEG the build emits beside the game. The offline
- * cache takes no JPEG, so it never weighs on the install, and offline the
- * window still opens with the words alone.
+ * The cover is a plain JPEG, with a sharper one for 2x screens, that the
+ * build emits beside the game. The offline cache takes no JPEG, so it never
+ * weighs on the install, and offline the window still opens with the words
+ * alone.
  */
 export function otherGameTemplate(storeUrl: string): ModalView {
   return {
     title: OTHER_GAME_NAME,
     body: html`
-    <img src=${cover} width="420" height="333" alt=${`The cover of ${OTHER_GAME_NAME}: two tall towers joined by a sky bridge.`} style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 10px" />
+    <img src=${cover} srcset=${`${cover} 1x, ${cover2x} 2x`} width="420" height="333" alt=${`The cover of ${OTHER_GAME_NAME}: two tall towers joined by a sky bridge.`} style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 10px" />
     <p><b>Our scenario game, made from this one.</b> Ten towers to fix or build, each with a deadline and a boss who wants change back.</p>
     <p>A paid game for Windows, with the full Verticopolis game in the box. Verticopolis here stays free, with nothing locked.</p>
     <p class="help-links-status" role="status"></p>
