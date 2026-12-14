@@ -20,6 +20,7 @@ import { loadGameEngine } from "./engineLoad";
 import { useEngineCatalogs } from "./engineRender";
 import { refuseForeignCatalogs } from "@verticopolis/components/presentation/catalogCheck";
 import { openSaves } from "./storage/SaveGame";
+import { openSettingsStore } from "./storage/settingsStore";
 import { BOOT_SEED, bootTower, type BootTower } from "./game/bootTower";
 import { setSlotPopulationReader } from "./storage/slotCensus";
 import { setEngineWriter } from "./storage/vctowerWriter";
@@ -332,8 +333,12 @@ export function bootGame(create: (tower: BootTower) => BootApp): Promise<void> {
     // The saves open beside the package (`saveStore`), and both are ready
     // before the first save is read.
     const savesOpened = openSaves();
+    // So do the settings: the desktop build asks its shell for the ones the
+    // games in it share, ready before the app reads one (settingsStore.ts).
+    const settingsOpened = openSettingsStore();
     const booted = await loadBootEngine({ load: (signal, onBuild) => loadGameEngine(signal, { onBuild }) });
     await savesOpened;
+    await settingsOpened;
     let bootState: EngineBootState = booted.state;
     stopLoadingLine();
     // The reliability instrument's one row per page life (`engine_status`,

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { settingsTemplate } from "./templates/settings";
+import { settingsAbout } from "./uiSettings";
 import { helpAboutBody } from "./templates/helpContent";
 import { renderToFragment } from "./testing/litTestUtils";
 import { topBarTemplate, type TopBarActions } from "@verticopolis/components/windows/bars/topBar";
@@ -39,8 +39,8 @@ describe("the in-game name badge", () => {
 
 describe("the version lines", () => {
   it("marks the name on the Settings version line", () => {
-    const frag = renderToFragment(settingsTemplate("1.2.3"));
-    expect(frag.querySelector(".set-version")!.textContent).toMatch(/^Verticopolis™ v1\.2\.3/);
+    const frag = renderToFragment(settingsAbout("1.2.3"));
+    expect(frag.textContent).toMatch(/^Verticopolis™ v1\.2\.3/);
   });
 
   it("marks the name on the About this game line", () => {

@@ -4,6 +4,9 @@
  * again only when the Screen Saver dialog saves.
  */
 
+import { settingsStorage } from "../../storage/settingsStore";
+import type { SettingsStorage } from "@verticopolis/components/windows/sharedSettings";
+
 /** The savers, in the order the dialog lists them. */
 export const SAVERS = ["night", "stars", "express", "endless", "marquee"] as const;
 export type SaverId = (typeof SAVERS)[number];
@@ -73,10 +76,8 @@ export function saveSaverPrefs(p: SaverPrefs, storage: Pick<Storage, "setItem"> 
   }
 }
 
-function safeStorage(): Storage | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
+/** The game's settings storage, shared with the other games in a desktop
+ *  shell (`storage/settingsStore.ts`). */
+function safeStorage(): SettingsStorage | null {
+  return settingsStorage();
 }

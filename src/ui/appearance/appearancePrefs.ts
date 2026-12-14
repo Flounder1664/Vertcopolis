@@ -9,6 +9,9 @@
  * Appearance… or the Control Panel's Appearance icon.
  */
 
+import { settingsStorage } from "../../storage/settingsStore";
+import type { SettingsStorage } from "@verticopolis/components/windows/sharedSettings";
+
 /** The schemes, in the order the dialog lists them. */
 export const SCHEMES = ["standard", "skyline", "high_contrast"] as const;
 export type SchemeId = (typeof SCHEMES)[number];
@@ -91,10 +94,8 @@ export function applyScheme(id: SchemeId, root: Element): void {
   else root.setAttribute(SCHEME_ATTRIBUTE, id);
 }
 
-function safeStorage(): Storage | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
+/** The game's settings storage, shared with the other games in a desktop
+ *  shell (`storage/settingsStore.ts`). */
+function safeStorage(): SettingsStorage | null {
+  return settingsStorage();
 }
