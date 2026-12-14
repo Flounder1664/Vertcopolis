@@ -70,7 +70,10 @@ describe("the window about our other game", () => {
     const { speed } = openWindow("menu", 2);
     expect(dialog().open).toBe(true);
     expect(inDialog("h2").textContent).toContain(OTHER_GAME_NAME);
-    expect(inDialog<HTMLImageElement>("img").alt).toContain(OTHER_GAME_NAME);
+    const cover = inDialog<HTMLImageElement>("img");
+    expect(cover.alt).toContain(OTHER_GAME_NAME);
+    // A 2x screen gets the double-size cover, so the picture stays sharp there.
+    expect(cover.getAttribute("srcset")).toMatch(/ 1x, \S+ 2x$/);
     expect(dialog().textContent).toContain("stays free, with nothing locked");
     const store = inDialog<HTMLAnchorElement>('a[data-act="store"]');
     expect([store.href, store.target, store.rel]).toEqual([OTHER_GAME_URL, "_blank", "noopener noreferrer"]);
