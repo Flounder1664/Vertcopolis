@@ -126,8 +126,9 @@ Post `/review` on a PR as a trusted collaborator, then inspect the
 a model change shows whether the configured model is accepted.
 If the secret is absent/misnamed or its API project lacks model access
 or billing, the Action will fail. Check the run logs without sharing keys.
-PR-Agent is currently pinned to Docker image `0.49.0-github_action`;
-upgrades should be deliberate, reviewed PRs.
+PR-Agent is currently pinned to Docker image `0.49.0-github_action`, by its
+digest; upgrades should be deliberate, reviewed PRs that change the tag and the
+digest together.
 
 Sources: https://docs.pr-agent.ai/installation/github/
 and https://docs.pr-agent.ai/usage-guide/automations_and_usage/
