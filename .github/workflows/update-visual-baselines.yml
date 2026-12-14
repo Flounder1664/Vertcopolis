@@ -53,7 +53,7 @@ jobs:
     outputs:
       image: ${{ steps.pin.outputs.image }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - id: pin
@@ -87,7 +87,7 @@ jobs:
       # .git/config, so an audit should read that file, not the config. Same pattern
       # screenshot-capture.yml documents; the push step below authenticates
       # explicitly instead.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
@@ -101,7 +101,7 @@ jobs:
       # The image ships Node 20; install the repo's pinned Node over it (keeping
       # the image's browsers).
       - name: Use Node.js (from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7.1.0
         with:
           node-version-file: ".nvmrc"
 
