@@ -130,6 +130,8 @@ const DEFAULT_HINT_MOBILE = "Tap to build · Drag to pan · Pinch to zoom · Tap
 export interface OnboardingOpts {
   mq: MediaQueryList;
   showHelp: () => void;
+  /** Open the window about our other game (the title screen's news line). */
+  showOtherGame?: () => void;
   /** Pause/resume the engine while the splash is up. */
   pauseForSplash: (paused: boolean) => void;
   /** A small chime on step advance (optional flourish). */
@@ -248,6 +250,8 @@ export class OnboardingController {
         : undefined,
       // The native prompt or how-to stacks over the mounted, paused title screen (like Help).
       onInstall: o.onInstall,
+      // The window stacks over the splash (its own modal), like Help.
+      onOtherGame: this.opts.showOtherGame,
     };
     // Offerability is read ONCE at mount, with a handler (CAP-5: no reveal race).
     const installOffered = (o.installOffered?.() ?? false) && !!o.onInstall;

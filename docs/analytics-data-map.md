@@ -354,12 +354,13 @@ renames a file on the player's computer (owner, 2026-11-15).
 `app_action` `title_pick` counts a press on a title-screen button (owner,
 2026-11-16), on a phone or a computer alike. `detail` is the button:
 `continue`, `open` (Open Tower…), `new` (New Tower), `help` (How to Play),
-`mute` (the speaker corner button), `install` or `sponsor`. Continue counts
+`mute` (the speaker corner button), `install`, `sponsor` or `other_game` (the
+news line's link to the window about our other game). Continue counts
 however it was chosen: its button, Escape, or a click on the title
 screen's empty background (on the 1994 desk that is the title window's own
 empty face or poster; a click on the desk outside it does nothing). Each button's own event still follows (`files_open`
 `open_title`, `help_open`, `mute`, `install_offer` `splash`, `sponsor_click`
-`splash`; New Tower's `new_game_started` once the tower is founded), so a
+`splash`, `other_game_open` `title`; New Tower's `new_game_started` once the tower is founded), so a
 command's total stays its own event and `title_pick` says what people did on
 the title screen. A menu item that presses a title button for the player (File
 > New… and Options > Sound on the title screen, or the desk's Start
@@ -456,7 +457,7 @@ by `detail`.
 
 ## The window about our other game
 
-`app_action` `other_game_open` counts the window about our other game opening, and `other_game_click` a tap on its See it on itch.io button, which opens the game's store page in a new tab (owner, 2026-12-13). `detail` is where the window was opened from: `menu` for the menu bar's Help menu item. Neither carries a destination, campaign tag or other identifier, and the button adds none to the address. A tap is the tap only: whether anyone went on to buy is never known here. The window is offered wherever the Sponsor link is, so the Android app and the desktop build offer none. Neither is latched, so read opens and taps, or sessions that opened or tapped, and say which. Offline the button opens nothing and counts nothing. The "Other game window" dashboard tile shows both, split by `action` and `detail`.
+`app_action` `other_game_open` counts the window about our other game opening, and `other_game_click` a tap on its See it on itch.io button, which opens the game's store page in a new tab (owner, 2026-12-13). `detail` is where the window was opened from: `menu` for the menu bar's Help menu item or `title` for the title screen's news line. Neither carries a destination, campaign tag or other identifier, and the button adds none to the address. A tap is the tap only: whether anyone went on to buy is never known here. The window is offered wherever the Sponsor link is, so the Android app and the desktop build offer none. Neither is latched, so read opens and taps, or sessions that opened or tapped, and say which. Offline the button opens nothing and counts nothing. The "Other game window" dashboard tile shows both, split by `action` and `detail`.
 
 ## Page not found
 

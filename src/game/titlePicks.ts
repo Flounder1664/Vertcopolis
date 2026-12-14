@@ -15,7 +15,8 @@ import { trackAppAction } from "../analyticsActions";
  * continue too.
  *
  * Each button's own event still follows (`files_open` `open_title`,
- * `help_open`, `mute`, `install_offer` `splash`, `sponsor_click` `splash`),
+ * `help_open`, `mute`, `install_offer` `splash`, `sponsor_click` `splash`,
+ * `other_game_open` `title`),
  * so `title_pick` says what the title screen was used for and never replaces
  * a command's total.
  *
@@ -31,6 +32,7 @@ export const TITLE_PICK = {
   mute: "mute",
   install: "install",
   sponsor: "sponsor",
+  news: "other_game",
 } as const;
 
 /** The `title_pick` detail Continue reports, from every way it is chosen. */

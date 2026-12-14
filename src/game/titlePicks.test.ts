@@ -17,6 +17,7 @@ beforeEach(() => {
       <button data-splash="mute">Mute</button>
       <button data-splash="install">Install</button>
       <a data-splash="sponsor" href="#">Sponsor</a>
+      <button data-splash="news">Our other game</button>
     </div>
     <button id="elsewhere" data-splash="new">Not the title screen</button>`);
   delete document.body.dataset.titlePicks;
@@ -34,6 +35,7 @@ describe("title screen button picks", () => {
     expect(titlePickOf(at("mute"))).toBe("mute");
     expect(titlePickOf(at("install"))).toBe("install");
     expect(titlePickOf(at("sponsor"))).toBe("sponsor");
+    expect(titlePickOf(at("news"))).toBe("other_game");
   });
 
   it("leaves Continue to the title screen, and ignores buttons outside it", () => {

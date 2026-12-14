@@ -8,6 +8,7 @@ import { versionLine } from "../engineHost/engineLabel";
 import { platformLabel } from "../analyticsEnrichment";
 import { trackAppAction } from "../analytics";
 import { DESKTOP_BUILD } from "../deployTarget";
+import { OTHER_GAME_NAME } from "./otherGameLink";
 
 /**
  * The game's side of the "Metropolis Dusk" title screen, which the components
@@ -77,6 +78,9 @@ export interface SplashHandlers {
    *  button renders only when `installOffered` says so, which excludes
    *  standalone / TWA sessions. */
   onInstall?: () => void;
+  /** Open the window about our other game from the news line. The line shows
+   *  only with it, and only where the Sponsor link does. */
+  onOtherGame?: () => void;
 }
 
 /** The small print along the bottom of the title screen. */
@@ -92,7 +96,8 @@ const ATTRIBUTION =
  * only when the loaded tower predates 2.0. The mute's name stays "Mute sound"
  * and `aria-pressed` carries its state; without `onToggleMute` it is inert
  * (SPEC-splash-mute CAP-2). Install shows only when offered and bound
- * (SPEC-pwa-install CAP-5), and Sponsor everywhere but the Android app.
+ * (SPEC-pwa-install CAP-5), and Sponsor everywhere but the Android app. The
+ * news line about our other game shows where Sponsor does, when bound.
  */
 export function splashView(
   hasSave: boolean,
@@ -111,9 +116,19 @@ export function splashView(
     { id: "help", label: "How to Play", icon: "help", look: "ghost", onPress: h.onHelp },
   );
   const onInstall = h.onInstall;
+  const onOtherGame = h.onOtherGame;
   return {
     premise,
     actions,
+    news:
+      sponsorOffered() && onOtherGame
+        ? {
+            before: "New from us: ",
+            link: OTHER_GAME_NAME,
+            after: ", ten towers to fix or build, each against a deadline.",
+            onOpen: onOtherGame,
+          }
+        : undefined,
     attribution: ATTRIBUTION,
     version: versionLine(APP_VERSION),
     badge: founder ? "★ Ground floor" : undefined,

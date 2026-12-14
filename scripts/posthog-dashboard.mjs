@@ -1162,7 +1162,7 @@ function buildInsights(ids) {
     {
       name: "Other game window",
       description:
-        "The window about our other game opening (app_action other_game_open) and taps on its See it on itch.io button (other_game_click), split by action and by where the window was opened from (detail: menu for the menu bar's Help menu), production. The tap only: no destination is sent, and whether anyone bought is not known. The window is offered wherever the Sponsor link is.",
+        "The window about our other game opening (app_action other_game_open) and taps on its See it on itch.io button (other_game_click), split by action and by where the window was opened from (detail: menu for the menu bar's Help menu, title for the title screen's news line), production. The tap only: no destination is sent, and whether anyone bought is not known. The window is offered wherever the Sponsor link is.",
       query: trends([series("app_action", "Other game window")], {
         breakdown: ["action", "detail"],
         display: "ActionsBar",
@@ -1334,7 +1334,7 @@ function buildInsights(ids) {
     {
       name: "Title screen: buttons pressed",
       description:
-        "Presses on the title screen's buttons (app_action title_pick), split by detail: continue (its button, Esc or a click on the title screen's empty background), open, new, help, mute, install or sponsor, production. Each button's own event still follows (files_open open_title, help_open and the rest). A menu item that presses a title button from a script counts as the menu's pick only.",
+        "Presses on the title screen's buttons (app_action title_pick), split by detail: continue (its button, Esc or a click on the title screen's empty background), open, new, help, mute, install, sponsor or other_game, production. Each button's own event still follows (files_open open_title, help_open and the rest). A menu item that presses a title button from a script counts as the menu's pick only.",
       query: trends([series("app_action", "Title picks")], {
         breakdown: "detail",
         display: "ActionsBar",
