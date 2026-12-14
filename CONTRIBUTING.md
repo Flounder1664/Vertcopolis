@@ -889,7 +889,8 @@ locked tag has moved upstream.
   first, then run `gh actions-lock --relock`.
 - **Not covered:** reusable workflows called from another repository (the
   shared ones in Verticopolis/.github carry their own lockfile there), and
-  container images.
+  container images: pin an image by its digest instead
+  (`image:tag@sha256:…`), as `pr-agent.yml` does.
 
 ## Where things live
 
