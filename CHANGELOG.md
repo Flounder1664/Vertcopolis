@@ -25,6 +25,10 @@ prompt already tells players it is an engine update and shows the new version.
 Entries below 1.51.1 were curated from the commit history after the fact, so they
 are documentation only: no build that a client fetches carries them.
 
+## 4.20.0
+
+- The title screen and the Help menu open a window about our other game, with a button to its page on itch.io.
+
 ## 4.19.3
 
 - Set all now says "Set 1 office" rather than "Set 1 offices" when it changes one room.
