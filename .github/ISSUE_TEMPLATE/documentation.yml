@@ -1,6 +1,7 @@
 name: 📚 Documentation issue
 description: A README, setup or canon-reference doc, the in-game Help, or the engine docs site is wrong, unclear, or missing.
 labels: ["documentation", "needs-triage"]
+type: Task
 body:
   - type: markdown
     attributes:

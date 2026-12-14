@@ -1,6 +1,7 @@
 name: 🐛 Bug report
 description: Something in the game behaves incorrectly or crashes.
 labels: ["bug", "needs-triage"]
+type: Bug
 body:
   - type: markdown
     attributes:
