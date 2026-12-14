@@ -232,10 +232,9 @@ export class OnboardingController {
         this.teardownSplash();
         o.onContinue();
       },
-      // The picker stacks over the splash (its own modal), like Help. Nothing
-      // is dismissed here: adopting a tower is what takes the title screen
-      // down, so every way OUT of the picker that isn't a loaded tower leaves
-      // the player on the title screen with time still frozen.
+      // The picker stacks over the splash (its own modal), like Help. Nothing is dismissed here: adopting
+      // a tower is what takes the title screen down, so every way OUT of the picker that isn't a loaded
+      // tower leaves the player on the title screen with time still frozen.
       onLoadTower: () => o.onLoadTower(),
       // The host dismisses only once the (possibly confirmed) new game starts, so a
       // cancelled confirmation leaves the title screen up and time frozen.
@@ -250,8 +249,7 @@ export class OnboardingController {
         : undefined,
       // The native prompt or how-to stacks over the mounted, paused title screen (like Help).
       onInstall: o.onInstall,
-      // The window stacks over the splash (its own modal), like Help.
-      onOtherGame: this.opts.showOtherGame,
+      onOtherGame: this.opts.showOtherGame, // the other game's window stacks over the splash, like Help
     };
     // Offerability is read ONCE at mount, with a handler (CAP-5: no reveal race).
     const installOffered = (o.installOffered?.() ?? false) && !!o.onInstall;
@@ -265,9 +263,8 @@ export class OnboardingController {
     this.splashDraw = draw;
 
     const q = (sel: string) => el.querySelector<HTMLElement>(sel);
-    // Move initial focus into the overlay, then TRAP Tab within it so keyboard
-    // users can't reach the game behind the modal (its buttons are the only
-    // focusable controls, so Tab just cycles among them).
+    // Move initial focus into the overlay, then TRAP Tab within it so keyboard users can't reach the game
+    // behind the modal (its buttons are the only focusable controls, so Tab just cycles among them).
     (q('[data-splash="continue"]') ?? q('[data-splash="new"]'))?.focus();
     el.addEventListener("keydown", (e) => {
       if (e.key !== "Tab") return;
@@ -292,12 +289,11 @@ export class OnboardingController {
     // overlay IS the title window, so a click on its face never dismisses (#2355).
     const safeDismiss = () => {
       if (!o.hasSave) return;
-      // A stacked modal (How to Play / New Tower) owns Esc and the backdrop while
-      // it's open, so don't let the splash's own Esc ALSO fire underneath it and
-      // tear the title screen down into Continue. Mirrors the guard the main
-      // keyboard handler uses. This became reachable once a returning player with
-      // a save can SEE the splash (hasSave true), which is now every boot except
-      // a post-update resume, and open one of those modals over it.
+      // A stacked modal (How to Play / New Tower) owns Esc and the backdrop while it's open, so don't let
+      // the splash's own Esc ALSO fire underneath it and tear the title screen down into Continue. Mirrors
+      // the guard the main keyboard handler uses. This became reachable once a returning player with a
+      // save can SEE the splash (hasSave true), which is now every boot except a post-update resume, and
+      // open one of those modals over it.
       if (isDialogOpen()) return;
       this.teardownSplash();
       o.onContinue();

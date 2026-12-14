@@ -321,10 +321,9 @@ export function runBootFlow(app: GameApp, savedAtBoot?: number): void {
     showOtherGame: () => app.ui.showOtherGame("title"),
     pauseForSplash: (paused) => app.setSpeed(paused ? 0 : 1),
     chime: () => app.audio.sfx("notify"),
-    // A tower arrived over the title screen (SPEC-splash-load-tower CAP-6):
-    // a loaded slot, a .vctower, or a 1994 .TDT. dismissSplash has already
-    // re-paused through pauseForSplash, so this is only the greeting that says
-    // why the tower is sitting still, matching Continue's.
+    // A tower arrived over the title screen (SPEC-splash-load-tower CAP-6): a loaded slot, a .vctower,
+    // or a 1994 .TDT. dismissSplash has already re-paused through pauseForSplash, so this is only the
+    // greeting that says why the tower is sitting still, matching Continue's.
     onEnterTower: () => app.ui.toast("Welcome back. Press Play to resume.", "info"),
     // Splash theme on the start screen, calm bed in the tower. Web audio is
     // gesture-gated (the desktop build starts it at once: inputKeys.ts), so
