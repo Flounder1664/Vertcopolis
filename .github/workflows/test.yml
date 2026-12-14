@@ -59,7 +59,7 @@ jobs:
     steps:
       # Only the classifier and the Playwright pin are needed; a full checkout
       # is not.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -85,7 +85,7 @@ jobs:
 
       - name: Use Node.js (from .nvmrc)
         if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7.1.0
         with:
           node-version-file: ".nvmrc"
 
@@ -156,13 +156,13 @@ jobs:
         if: ${{ needs.changes.outputs.tests == 'false' }}
         run: echo "Only unrelated CI metadata/docs changed; lint, tests and build skipped."
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         id: checkout
         if: ${{ needs.changes.outputs.tests != 'false' }}
 
       - name: Use Node.js (from .nvmrc)
         if: ${{ needs.changes.outputs.tests != 'false' }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7.1.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -259,12 +259,12 @@ jobs:
       image: ${{ needs.changes.outputs.image }}
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
 
       # The image ships Node 20; install the repo's pinned Node over it (keeping
       # the image's browsers) so every job runs the same Node the tests expect.
       - name: Use Node.js (from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7.1.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -303,7 +303,7 @@ jobs:
       # without rerunning locally.
       - name: Upload visual diffs on failure
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: playwright-visual-diffs
           path: test-results/
@@ -351,10 +351,10 @@ jobs:
       image: ${{ needs.changes.outputs.image }}
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
 
       - name: Use Node.js (from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7.1.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -425,7 +425,7 @@ jobs:
       # pipeline may regenerate), and this uploads that per-run set.
       - name: Upload milestone screenshots
         if: ${{ always() && steps.milestones.outputs.here == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: milestone-screenshots
           path: e2e/output/milestones/
@@ -433,7 +433,7 @@ jobs:
 
       - name: Upload test results on failure
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: playwright-general-results-${{ matrix.shard }}
           path: test-results/

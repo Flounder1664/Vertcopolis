@@ -68,7 +68,7 @@ jobs:
           fi
 
       # Depth 2: the release gate compares the commit with its first parent.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 2
@@ -155,7 +155,7 @@ jobs:
       SHA: ${{ needs.check.outputs.sha }}
     steps:
       # The commit the check job approved, even if the tag moved since.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.check.outputs.sha }}
           persist-credentials: false
@@ -180,7 +180,7 @@ jobs:
       # written nor writes one for later runs (cache poisoning). `vercel build`
       # runs a clean npm ci of the tag's lockfile.
       - name: Use Node.js (from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7.1.0
         with:
           node-version-file: ".nvmrc"
           package-manager-cache: false
@@ -219,7 +219,7 @@ jobs:
 
       # Kept for the release's archive job.
       - name: Keep the web build for the release
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: web-build
           path: |
@@ -341,7 +341,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: web-build
 
