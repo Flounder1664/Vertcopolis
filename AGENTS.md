@@ -284,6 +284,13 @@ body it sends, so write it from the form:
   `documentation`, `feature_request.yml` for `enhancement`, and `task.yml` for
   internal work (`task`, `chore`, `tests`, `build`, `tooling`, `perf`,
   `review-deferral`). A parity bug follows the parity form.
+- Set the issue type the form's `type:` line names, since the API skips it
+  too: `Bug` for the bug and parity forms, `Feature` for the feature form and
+  `Task` for the task and documentation forms (`type` on the REST call).
+- Keep the issue's built-in Status field current: `In progress` when work
+  starts on it, `In review` once a ready pull request for it is open. Closing
+  it as completed marks it `Done`; `Not planned` and `Duplicate` are the other
+  ways to close.
 - Write one `### <label>` section per field, in the form's order, using each
   field's `label` exactly, the way GitHub renders a submitted form. Answer
   every required field; write `_No response_` under an optional one you leave
