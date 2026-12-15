@@ -6,6 +6,8 @@ const m = vi.hoisted(() => ({
   live: true,
   saveBytes: vi.fn(),
   packSave: vi.fn(),
+  packHere: vi.fn(),
+  PackerLostError: class PackerLostError extends Error {},
   stored: null as string | null,
   autoName: "Harmony Tower 2.0" as string | undefined,
   link: null as string | null,
@@ -18,7 +20,11 @@ vi.mock("../storage/linkedFolder", () => ({
 vi.mock("../analytics", () => ({ trackAppAction: m.track }));
 vi.mock("./autosaveSchedule", () => ({ autosaveLive: () => m.live }));
 vi.mock("./portLifecycle", () => ({ saveBytes: m.saveBytes }));
-vi.mock("../storage/savePacker", () => ({ packSave: m.packSave }));
+vi.mock("../storage/savePacker", () => ({
+  packSave: m.packSave,
+  packHere: m.packHere,
+  PackerLostError: m.PackerLostError,
+}));
 vi.mock("../storage/saveStore", () => ({
   saveStore: { get: (key: string) => (key === "verticopolis-save" ? m.stored : null) },
 }));
@@ -34,6 +40,7 @@ import { setCurrentFile, setCurrentLinkedFile } from "./currentFile";
 import {
   captureOutgoing,
   dropOutgoing,
+  foundingFromTitle,
   keepOutgoing,
   keptSettled,
   openingFile,
@@ -72,6 +79,7 @@ beforeEach(async () => {
   m.track.mockReset();
   m.saveBytes.mockReset().mockReturnValue(SAVE);
   m.packSave.mockReset().mockResolvedValue({ packed: PACKED, base64: "" });
+  m.packHere.mockReset().mockResolvedValue({ packed: PACKED, base64: "" });
   m.live = true;
   m.stored = STORED;
   m.autoName = "Harmony Tower 2.0";
@@ -295,6 +303,44 @@ describe("the tower left by opening another", () => {
     expect(fileSpace.list()).toEqual([]);
   });
 
+  it("is nothing when New Tower founds from a first run's title screen, though the screen is down by then", async () => {
+    // New Tower takes the title screen down before founding, so the boot
+    // tower behind it reads as live (`titleScreen.ts`).
+    m.live = true;
+    m.stored = null;
+    const { app, raw, swap } = makeApp("Tower One");
+    foundingFromTitle(() => {
+      captureOutgoing(app, "new");
+      swap();
+    });
+    expect(await keepOutgoing(app)).toBeNull();
+    expect(m.saveBytes, "the boot tower is never read").not.toHaveBeenCalled();
+    expect(m.track).not.toHaveBeenCalled();
+    expect(raw.ui.sayVisibly).not.toHaveBeenCalled();
+    expect(fileSpace.list()).toEqual([]);
+  });
+
+  it("keeps the Auto-save's tower, never the engine's, when New Tower founds from the title screen", async () => {
+    m.live = true;
+    const { app, swap } = makeApp("Tower One");
+    foundingFromTitle(() => {
+      captureOutgoing(app, "new");
+      swap();
+    });
+    expect(await keepOutgoing(app)).toBe("new");
+    expect(m.saveBytes).not.toHaveBeenCalled();
+    expect(fileSpace.list().map((f) => f.name)).toEqual(["Harmony Tower 2.0"]);
+  });
+
+  it("reads the live tower again once the founding from the title screen is over", async () => {
+    const { app, swap } = makeApp();
+    foundingFromTitle(() => {});
+    captureOutgoing(app, "open");
+    swap();
+    expect(m.saveBytes).toHaveBeenCalledOnce();
+    expect(await keepOutgoing(app)).toBe("new");
+  });
+
   it("is not kept when the swap was refused, either told or seen in the engine's generation", async () => {
     const { app } = makeApp();
     captureOutgoing(app, "open");
@@ -361,6 +407,21 @@ describe("the tower left by opening another", () => {
     expect(raw.ui.downloadFile).not.toHaveBeenCalled();
     expect(raw.ui.sayVisibly).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("couldn't be kept"));
     expect(m.track).toHaveBeenCalledExactlyOnceWith("tower_kept", "failed");
+  });
+
+  it("packs the tower here when the worker is lost with it, so the keep still lands", async () => {
+    m.packSave.mockRejectedValue(new m.PackerLostError());
+    const { app, raw, swap } = makeApp();
+    captureOutgoing(app, "open");
+    swap();
+    expect(await keepOutgoing(app)).toBe("new");
+    const sent = m.packSave.mock.calls[0]![0] as Uint8Array;
+    expect(sent, "the worker gets a copy, so its loss leaves these bytes").not.toBe(SAVE);
+    expect(sent).toEqual(SAVE);
+    expect(m.packHere).toHaveBeenCalledExactlyOnceWith(SAVE);
+    expect(await fileSpace.read(fileSpace.list()[0]!.id)).toEqual(VCTOWER2);
+    expect(m.track).toHaveBeenCalledExactlyOnceWith("tower_kept", "new");
+    expect(raw.ui.sayVisibly).not.toHaveBeenCalled();
   });
 
   it("holds back an open until the keep in flight is written, so going back reads the kept copy", async () => {

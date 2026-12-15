@@ -2,6 +2,7 @@ import type { GameApp } from "../main";
 import { shouldWelcomeFounder } from "../founder";
 import { activateInstall, splashInstallOffered } from "./installAffordance";
 import { showOpenDialog } from "./fileSpaceCommands";
+import { foundingFromTitle } from "./keepOutgoing";
 import { TITLE_PICK_CONTINUE } from "./titlePicks";
 import { trackAppAction } from "../analyticsActions";
 import { isEngineStopped, isSplashUp } from "./interactionState";
@@ -84,10 +85,12 @@ export function showTitleScreen(app: GameApp, hasSave: boolean): void {
       // warning.
       app.ui.newTowerModal({
         hasSave,
-        onFound: (mode, modernCalendar, startUnbridged) => {
-          dismiss();
-          app.saveLoad.newGame(mode, modernCalendar, startUnbridged);
-        },
+        // The boot tower behind the title screen is no tower to keep.
+        onFound: (mode, modernCalendar, startUnbridged) =>
+          foundingFromTitle(() => {
+            dismiss();
+            app.saveLoad.newGame(mode, modernCalendar, startUnbridged);
+          }),
       });
     },
   });
