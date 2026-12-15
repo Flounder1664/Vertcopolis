@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="preload" as="fetch" href="./engine/BUILD.json" crossorigin="anonymous">
+    <link rel="preload" as="fetch" href="./engine/verticopolis_engine.js" crossorigin="anonymous">
+    <link rel="preload" as="fetch" href="./engine/verticopolis_engine_bg.wasm" crossorigin="anonymous">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Verticopolis™: Play a SimTower Clone Free in Your Browser</title>
+    <meta
+      name="description"
+      content="Play Verticopolis, a free SimTower clone in your browser. Build a skyscraper floor by floor, wire the elevators, and climb to a 5-star tower."
+    />
+    <link rel="canonical" href="https://verticopolis.com/" />
+
+    <!-- Page-unique Open Graph / Twitter copy (Discord, Reddit, forums, chat).
+         The invariant tags (og:type, og:site_name, og:image + dimensions + alt,
+         og:locale, twitter:card, twitter:image + alt, robots, theme-color,
+         favicon) are injected once at build time by the shared-head Vite plugin
+         (see vite.config.ts), so no page copies them. Absolute URLs are required
+         even though asset paths elsewhere are relative (base: "./"), so the
+         production origin is hardcoded. -->
+    <meta property="og:title" content="Verticopolis™: a free SimTower clone you play in the browser" />
+    <meta
+      property="og:description"
+      content="Build a skyscraper floor by floor: offices, condos, shops, and hotels wired with elevators. Climb to a 5-star tower. No download, plays instantly."
+    />
+    <meta property="og:url" content="https://verticopolis.com/" />
+    <meta name="twitter:title" content="Verticopolis™: a free SimTower clone you play in the browser" />
+    <meta
+      name="twitter:description"
+      content="Build a skyscraper floor by floor, wire the elevators, and climb to a 5-star tower. No download, plays instantly."
+    />
+
+    <!-- Structured data: mark this up as a free, browser-playable game so it is
+         eligible for rich results. Kept in sync with the copy above. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "Verticopolis",
+        "url": "https://verticopolis.com/",
+        "image": "https://verticopolis.com/og-image.png",
+        "description": "A free SimTower clone you play in your browser. Build a skyscraper floor by floor: place offices, condos, shops, and hotels, wire the elevators, and climb to a 5-star tower.",
+        "applicationCategory": "GameApplication",
+        "genre": ["Simulation", "Construction and management simulation"],
+        "gamePlatform": "Web browser",
+        "operatingSystem": "Any (modern web browser)",
+        "browserRequirements": "Requires a modern browser with JavaScript enabled.",
+        "inLanguage": "en",
+        "playMode": "SinglePlayer",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "sameAs": ["https://github.com/Verticopolis/web"],
+        "author": { "@type": "Person", "name": "maniator" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+
+    <!-- iOS install affordances (theme-color, favicon, and apple-touch-icon are
+         injected by the shared-head plugin; the manifest link by vite-plugin-pwa). -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Verticopolis" />
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Verticopolis">
+    <meta property="og:image" content="https://verticopolis.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Verticopolis: an art-deco skyline at dusk with the tagline Build a SimTower-style skyscraper in your browser and a Play free call to action.">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://verticopolis.com/og-image.png">
+    <meta name="twitter:image:alt" content="Verticopolis: an art-deco skyline at dusk with the tagline Build a SimTower-style skyscraper in your browser and a Play free call to action.">
+    <meta name="theme-color" content="#c0c0c0">
+    <link rel="icon" href="./favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <script type="module" crossorigin src="./assets/main-CDtorEbu.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-excalibur-CfdI7JJs.js">
+    <link rel="modulepreload" crossorigin href="./assets/engineLoad-D-nQ7s3C.js">
+    <link rel="modulepreload" crossorigin href="./assets/fromGame-1pnVTq8x.js">
+    <link rel="modulepreload" crossorigin href="./assets/analyticsSession-bHvpnNjX.js">
+    <link rel="modulepreload" crossorigin href="./assets/helpAddress-DMps0_5A.js">
+    <link rel="modulepreload" crossorigin href="./assets/helpBarProtocol-DGcHbrtB.js">
+    <link rel="stylesheet" crossorigin href="./assets/main-DyL0tL3R.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <!-- Boot cover, the startup screen: paints the title sky from the first
+         frame so a cold load never flashes the empty game before the engine and
+         splash mount. It opens at night and the sun comes up while the game
+         loads (owner, 2026-11-15), ending on the title screen's own sky. Removed
+         by the boot flow once the splash is up (or by the fallback boot paths).
+         The inline background is a solid fallback for the sliver before the
+         stylesheet applies; styles.css upgrades it to the shared gradient. -->
+    <div id="boot-cover" aria-hidden="true" style="position: fixed; inset: 0; z-index: 50; background-color: #161634">
+      <div class="boot-night"></div>
+      <div class="boot-stars"></div>
+      <div class="boot-sun"></div>
+      <div class="boot-brand">
+        <svg class="splash-word" viewBox="0 0 400 66"><text x="194" y="52" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs"><tspan class="a">VERTICO</tspan><tspan class="b">POLIS</tspan></text><text class="tm" x="386" y="24">™</text></svg>
+        <svg class="splash-tag" viewBox="0 0 360 20"><text x="180" y="15" text-anchor="middle" textLength="330" lengthAdjust="spacingAndGlyphs">THE VERTICAL METROPOLIS</text></svg>
+      </div>
+      <div class="boot-bar"><i></i></div>
+    </div>
+    <div id="a11y-live" class="visually-hidden" aria-live="polite" role="status"></div>
+    <div id="app">
+      <!-- Indexable page heading and intro. Visually hidden (the game's own
+           chrome is the visible UI), but read by search engines and screen
+           readers, and the primary heading for the page. -->
+      <div class="visually-hidden">
+        <h1>Verticopolis™: a free SimTower clone you play in the browser</h1>
+        <p>
+          Verticopolis is a from-scratch, browser-based homage to the classic tower simulation SimTower (1994).
+          Build a skyscraper floor by floor: place offices, condos, shops, restaurants, and hotels, wire them
+          with elevators and escalators, set the rents, manage elevator traffic, and climb the star ratings from
+          a single lobby all the way to a coveted 5-star tower. It is free, needs no download, and plays instantly
+          in any modern browser. You can also install it as an app and play offline.
+        </p>
+      </div>
+      <noscript>
+        <p>
+          Verticopolis is a free, browser-based SimTower clone. It needs JavaScript to run. Enable JavaScript and
+          reload to build your tower. Source and details:
+          <a href="https://github.com/Verticopolis/web">github.com/Verticopolis/web</a>.
+        </p>
+      </noscript>
+      <!-- The Win95 menu bar: src/game/menuModel.ts says what it holds, the
+           components' MenuBar draws it here and src/game/menuWiring.ts wires
+           its items. The host lays out as if it were not there, so the bar is
+           the page's own row. -->
+      <div id="menubar-host" style="display: contents"></div>
+      <!-- The Information bar: the components package's topBarTemplate draws it
+           here and src/ui/topBar.ts keeps what it shows. -->
+      <header id="topbar"></header>
+
+      <main id="main">
+        <aside id="palette" class="win docked">
+          <div class="win-title">Tools</div>
+          <div class="palette-tabs" id="palette-tabs" role="tablist" aria-label="Build categories"></div>
+          <div class="palette-scroll" id="palette-scroll"></div>
+        </aside>
+
+        <section id="stage">
+          <canvas id="view"></canvas>
+          <div id="hint" class="win">Drag to pan · Scroll to zoom · Click to build · Inspect tool to edit a room</div>
+          <div id="inspector" class="win win-closable hidden"></div>
+          <div id="editor" class="win win-closable hidden"></div>
+          <div id="toast-wrap" role="status" aria-live="polite" aria-atomic="false"></div>
+          <!-- The picked tool's lobby height, bulldoze drag or bridge look choice
+               (src/ui/toolCard.ts). -->
+          <div id="tool-strip">
+            <div id="lobby-height-strip" class="win" role="group" aria-label="Lobby height" hidden></div>
+            <div id="bulldoze-drag-strip" class="win" role="group" aria-label="Drag clears" hidden></div>
+            <div id="sky-bridge-look-strip" class="win" role="group" aria-label="Bridge look" hidden></div>
+          </div>
+          <!-- Tower Info and Bulletin: small windows over the tower, opened
+               from the Tower menu (src/game/menuWiring.ts), like the Map. -->
+          <section id="tower-win" class="float-win win win-closable" aria-labelledby="tower-win-title" hidden>
+            <div class="win-title"><span id="tower-win-title">Tower Info</span><button type="button" class="btn xs" data-close="tower-win" aria-label="Close Tower Info">✕</button></div>
+            <input id="tower-name" class="name-input field" maxlength="28" aria-label="Tower name" />
+            <!-- Seed carries no data-mode on purpose: uiStatus.setMode owns it and
+                 its dirty-gate keys on it. Do NOT hardcode data-mode here (a
+                 data-mode="classic" seed would skip the first Modern-boot repaint). -->
+            <button id="btn-mode" class="mode-badge is-classic btn" type="button" title="This tower's rule-set. Click for the full Classic vs Modern comparison.">This tower: Classic</button>
+            <div id="tower-stats" class="kv"></div>
+          </section>
+          <section id="bulletin-win" class="float-win win win-closable" aria-labelledby="bulletin-win-title" hidden>
+            <div class="win-title"><span id="bulletin-win-title">Bulletin</span><button type="button" class="btn xs" data-close="bulletin-win" aria-label="Close Bulletin">✕</button></div>
+            <div id="log" class="well" role="log" aria-live="polite" aria-label="Tower bulletin"></div>
+          </section>
+        </section>
+
+      </main>
+      <!-- The Win95 status bar: the picked tool, the tower and its rules, and
+           the newest bulletin line. Desktop only (Window > Status Bar). -->
+      <!-- Drawn by the components package's status bar (src/ui/statusBar.ts):
+           the Tools hint, the picked tool's card, the tower and the news. -->
+      <footer id="statusbar" class="statusbar"></footer>
+      <!-- The newest bulletin line for a screen reader while the Bulletin
+           window is closed (src/ui/statusBar.ts). Outside the status bar, so
+           hiding the bar, or a phone, never silences it. -->
+      <div id="sb-news-live" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- accept is set by UI.openImport from the shared TOWER_FILE_EXT constant. -->
+    <input id="import-file" type="file" hidden />
+    <dialog id="modal"></dialog>
+
+  </body>
+</html>

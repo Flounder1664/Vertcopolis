@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "sources": "c92f8c8f3857635bec493e995bdff379fdf9460125d511df33d407e2ae0b804a",
+  "crate": {
+    "name": "verticopolis-engine",
+    "version": "1.70.0"
+  },
+  "package": "00d301be604191379e0b91b3da26f2a1c5cb34b2ef5eaca35d264b66b3d5a703",
+  "files": {
+    "verticopolis_engine.js": {
+      "sha256": "979c31549576bfe6cc4794d0bcc67bd8385f094e561001a21e294774996924e7",
+      "bytes": 102758
+    },
+    "verticopolis_engine_bg.wasm": {
+      "sha256": "0c4f865c78b014aa60f2902cd621fee29f38a75ac5c2696673b2cf06f1e2f629",
+      "bytes": 2695230
+    }
+  }
+}

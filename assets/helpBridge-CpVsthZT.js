@@ -1,0 +1,2 @@
+import"./modulepreload-polyfill-B5Qt9EMX.js";import{H as o}from"./helpAddress-DMps0_5A.js";import{o as n,i,b as d,a as p}from"./helpBarProtocol-DGcHbrtB.js";function m(s,t,r=n){if(s.parent===s)return;const e=r();e&&(s.addEventListener("message",a=>{a.source!==s.parent||a.origin!==t||!i(a.data)||e.postMessage(d(a.data.bar,a.data.tab))}),e.onmessage=a=>{p(a.data)&&s.parent.postMessage(a.data,t)})}m(window,o);
+//# sourceMappingURL=helpBridge-CpVsthZT.js.map

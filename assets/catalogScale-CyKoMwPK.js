@@ -1,0 +1,2 @@
+import{F as c,T as h}from"./engineLoad-D-nQ7s3C.js";const r={w:0,h:0,scale:0};function f(t,i,a,u,N=1){if(!Number.isFinite(t)||!Number.isFinite(i)||t<=0||i<=0||Number.isNaN(a)||Number.isNaN(u))return r;const m=Math.max(1,Math.floor(Number.isFinite(N)?N:1)),e=Math.min(a/(t*h),u/(i*c));if(!(e>0))return r;const n=e>=1?Math.min(m,Math.floor(e)):e;return{w:t*h*n,h:i*c*n,scale:n}}export{f};
+//# sourceMappingURL=catalogScale-CyKoMwPK.js.map
