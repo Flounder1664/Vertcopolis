@@ -1,0 +1,77 @@
+name: GitHub Pages
+
+# Publishes the game to this repository's GitHub Pages site
+# (https://<owner>.github.io/<repo>/) on every push to main, and on demand
+# from the Actions tab.
+#
+# It ships the desktop build (VC_DESKTOP=1, src/build/desktopBuild.ts): no
+# service worker, so a new push reaches players on their next load, no
+# Install or Sponsor offers, and no Vercel page scripts. The build already
+# uses relative asset paths (vite.config.ts `base: "./"`), so it runs from the
+# /<repo>/ folder Pages serves it from. Pages has no /help or /api: the help
+# links go to the public player's manual (VC_HELP_ORIGIN), and the page's
+# /api calls fail quietly as they do when the desktop build runs from files.
+#
+# The built site is pushed to the `gh-pages` branch as a single commit, using
+# only actions the lockfile already pins. Pages must be set to deploy from
+# that branch: Settings, Pages, Source "Deploy from a branch", branch
+# `gh-pages`, folder `/ (root)`.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time; a newer push replaces a queued one.
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  HELP_URL: https://help.verticopolis.com
+
+jobs:
+  publish:
+    name: Build and publish to GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      # Pushes the gh-pages branch.
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Use Node.js (from .nvmrc)
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the game (desktop build)
+        env:
+          VC_DESKTOP: "1"
+          VC_HELP_ORIGIN: ${{ env.HELP_URL }}
+        run: npm run build
+
+      - name: Push the site to gh-pages
+        env:
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          # Serve files as they are, including any whose names start with "_".
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish ${SHA}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" gh-pages
+          echo "Published ${SHA} to gh-pages." >> "$GITHUB_STEP_SUMMARY"
