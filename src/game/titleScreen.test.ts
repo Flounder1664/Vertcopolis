@@ -7,6 +7,18 @@ vi.mock("../analyticsRelay", () => ({ sendToRelay: vi.fn() }));
 vi.mock("virtual:pwa-register", () => ({ registerSW: () => () => {} }));
 const files = vi.hoisted(() => ({ showOpenDialog: vi.fn() }));
 vi.mock("./fileSpaceCommands", () => files);
+const keep = vi.hoisted(() => ({
+  founding: false,
+  foundingFromTitle: vi.fn((found: () => void) => {
+    keep.founding = true;
+    try {
+      found();
+    } finally {
+      keep.founding = false;
+    }
+  }),
+}));
+vi.mock("./keepOutgoing", () => ({ foundingFromTitle: keep.foundingFromTitle }));
 vi.mock("../analyticsActions", () => ({ trackAppAction: vi.fn() }));
 import { trackAppAction } from "../analyticsActions";
 
@@ -27,7 +39,12 @@ function makeApp(save: () => void = () => {}): GameApp {
   } as unknown as GameApp;
 }
 
-type SplashOpts = { hasSave: boolean; onContinue: () => void; onLoadTower: () => void };
+type SplashOpts = {
+  hasSave: boolean;
+  onContinue: () => void;
+  onLoadTower: () => void;
+  onNewTower: (dismiss: () => void) => void;
+};
 const splashOpts = (app: GameApp) => vi.mocked(app.onboarding.showSplash).mock.calls[0]?.[0] as unknown as SplashOpts;
 
 describe("File > Close", () => {
@@ -111,5 +128,23 @@ describe("the title screen's Open Tower…", () => {
     showTitleScreen(app, false);
     splashOpts(app).onLoadTower();
     expect(files.showOpenDialog).toHaveBeenCalledExactlyOnceWith(app, "title");
+  });
+});
+
+describe("the title screen's New Tower", () => {
+  it("founds inside foundingFromTitle, after the title screen comes down, so the boot tower is not kept", () => {
+    const app = makeApp();
+    showTitleScreen(app, false);
+    const order: string[] = [];
+    const dismiss = vi.fn(() => order.push(`dismiss ${keep.founding}`));
+    vi.mocked(app.saveLoad.newGame).mockImplementation(() => void order.push(`found ${keep.founding}`));
+    splashOpts(app).onNewTower(dismiss);
+    const { onFound } = vi.mocked(app.ui.newTowerModal).mock.calls[0]![0] as unknown as {
+      onFound: (mode: string, calendar: string, unbridged: boolean) => void;
+    };
+    onFound("classic", "realWorld", false);
+    expect(order).toEqual(["dismiss true", "found true"]);
+    expect(app.saveLoad.newGame).toHaveBeenCalledExactlyOnceWith("classic", "realWorld", false);
+    expect(keep.founding, "the founding is over").toBe(false);
   });
 });

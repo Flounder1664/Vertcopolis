@@ -3,7 +3,7 @@ import { trackAppAction } from "../analytics";
 import { cleanFileName, FileConflictError, FileGoneError, fileSpace } from "../storage/fileSpace";
 import { noteTowersFile } from "../storage/recentTowers";
 import { autosaveKey, SaveGame } from "../storage/SaveGame";
-import { packSave } from "../storage/savePacker";
+import { packHere, PackerLostError, packSave } from "../storage/savePacker";
 import { currentStamp } from "../storage/saveStamp";
 import { saveStore } from "../storage/saveStore";
 import { toTowerFile } from "../storage/towerFileCodec";
@@ -75,6 +75,24 @@ let pending: Outgoing | null = null;
 let keeping: Promise<unknown> = Promise.resolve();
 /** The My Towers file about to open, between {@link openingFile} and the capture. */
 let opening: string | null = null;
+/** New Tower is founding from the title screen ({@link foundingFromTitle}). */
+let fromTitle = false;
+
+/**
+ * Run `found`, New Tower's founding from the title screen. It takes the title
+ * screen down before the tower is founded (`titleScreen.ts`), so the capture
+ * would see a live tower; the tower being left is still the one behind the
+ * title screen: the Auto-save, or none on a first run, never the boot tower
+ * the engine held there.
+ */
+export function foundingFromTitle(found: () => void): void {
+  fromTitle = true;
+  try {
+    found();
+  } finally {
+    fromTitle = false;
+  }
+}
 
 /** File > Open… is about to open My Towers file `id`. When that is the live
  *  tower's own file (opening it again to go back to it), the tower being left
@@ -118,9 +136,11 @@ export function captureOutgoing(app: Pick<GameApp, "enginePort">, kind: SwapKind
   pending = null;
   const reopened = opening;
   opening = null;
+  const behindTitle = fromTitle;
+  fromTitle = false;
   try {
     const generation = app.enginePort.generation();
-    if (autosaveLive()) {
+    if (!behindTitle && autosaveLive()) {
       // No camera stamp: a swap that is refused must leave the live tower
       // exactly as it was (the camera rides along with the next autosave).
       const save = saveBytes(app.enginePort, null, currentStamp());
@@ -169,10 +189,17 @@ export function dropOutgoing(): void {
 }
 
 /** The kept file's bytes: the Auto-save's re-headered file, or the live
- *  tower's save packed off the main thread, as the folder copy does. */
+ *  tower's save packed off the main thread, as the folder copy does. The
+ *  worker takes the bytes it is sent, and the tower left can't be saved again,
+ *  so it gets a copy: a worker lost with it leaves these to pack here. */
 async function fileBytes(o: Outgoing): Promise<Uint8Array> {
   if (o.file) return o.file;
-  return vctowerFileOf((await packSave(o.save!)).packed);
+  const save = o.save!;
+  const { packed } = await packSave(save.slice()).catch((err: unknown) => {
+    if (err instanceof PackerLostError) return packHere(save);
+    throw err;
+  });
+  return vctowerFileOf(packed);
 }
 
 /** Settles once no keep is being written. An open of a My Towers file awaits
@@ -295,5 +322,6 @@ async function keptInFolder(linked: NonNullable<Outgoing["linked"]>, bytes: Uint
 export function resetOutgoingForTests(): void {
   pending = null;
   opening = null;
+  fromTitle = false;
   keeping = Promise.resolve();
 }
