@@ -311,3 +311,60 @@ test.describe("mobile pinch: zoom out frames the whole tower", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("touch: hold on empty space puts the tool away", () => {
+  test("a still hold then lift drops the office tool to Inspect and places nothing; a quick tap still builds", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+
+    await page.goto("/");
+    await page.waitForFunction(() => {
+      const g = window.game;
+      const canvas = document.querySelector<HTMLCanvasElement>("#view");
+      return Boolean(g?.sim && g.engine && canvas && canvas.width > 0 && canvas.height > 0);
+    });
+    await page.evaluate(() => {
+      document.getElementById("splash")?.remove();
+      const g = window.game;
+      g.sim.money = 1e9;
+      const x0 = Math.floor(g.grid.width / 2) - 20;
+      for (let i = 0; i < 40; i++) {
+        const r = g.sim.build("lobby", 1, x0 + i);
+        if (!r.ok) throw new Error(`concourse lobby at x=${x0 + i}: ${r.reason ?? "refused"}`);
+      }
+      g.setSpeed(1); // Classic builds only while the clock runs (#1936)
+    });
+    await page.click('.pal-item[data-kind="office"]');
+    expect(await page.evaluate(() => window.game.tool.type)).toBe("build");
+
+    // Empty sky well above the concourse: nothing to peek at.
+    const sky = await page.evaluate(() => {
+      const g = window.game;
+      const e = g.engine;
+      return { x: e.worldToScreenX(g.grid.width / 2), y: e.worldToScreenY(6) };
+    });
+    const unitsBefore = await page.evaluate(() => window.game.sim.tower.units.length);
+    await dispatchTouch(page, "pointerdown", 9001, sky.x, sky.y);
+    await page.waitForTimeout(800); // past the 600 ms hold
+    await dispatchTouch(page, "pointerup", 9001, sky.x, sky.y);
+    expect(await page.evaluate(() => window.game.tool.type)).toBe("inspect");
+    expect(await page.evaluate(() => window.game.sim.tower.units.length)).toBe(unitsBefore);
+
+    // A quick tap with the tool picked again still places a room.
+    await page.click('.pal-item[data-kind="office"]');
+    const spot = await page.evaluate(() => {
+      const g = window.game;
+      const e = g.engine;
+      const zoomPx = Math.abs(e.worldToScreenY(1) - e.worldToScreenY(2));
+      return { x: e.worldToScreenX(g.grid.width / 2), y: e.worldToScreenY(2) + zoomPx / 2 };
+    });
+    await dispatchTouch(page, "pointerdown", 9002, spot.x, spot.y);
+    await dispatchTouch(page, "pointerup", 9002, spot.x, spot.y);
+    expect(await page.evaluate(() => window.game.sim.tower.units.length)).toBeGreaterThan(unitsBefore);
+    expect(await page.evaluate(() => window.game.tool.type)).toBe("build");
+
+    expect(errors).toEqual([]);
+  });
+});

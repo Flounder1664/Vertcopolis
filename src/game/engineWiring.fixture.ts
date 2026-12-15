@@ -18,6 +18,7 @@ export interface FakeEngine {
   onHover?: (tile: number, floor: number, pick: () => unknown) => void;
   onLongPress?: (tile: number, floor: number, pick: () => unknown) => void;
   onLongPressEnd?: () => void;
+  onHoldEmpty?: () => boolean;
   onSecondary?: (pick: () => unknown) => void;
   onExtendTo?: (end: unknown, target: unknown) => void;
   onExtendEnd?: () => void;
@@ -63,7 +64,8 @@ export function makeApp(toolOver: Record<string, unknown> = {}) {
       tower: { placeTransportDryRun: vi.fn(() => true) },
       isUnlocked: vi.fn(() => true),
     },
-    ui: { toast: vi.fn(), setInspectorPeek: vi.fn() },
+    ui: { toast: vi.fn(), setInspectorPeek: vi.fn(), selectTool: vi.fn() },
+    announce: vi.fn(),
     editor: { extendSelectedTo: vi.fn(), endExtend: vi.fn(() => true) },
     inspector: { inspect: vi.fn(), hide: vi.fn(), resetLatch: vi.fn() },
     saveLoad: { recoverFromContextLoss: vi.fn() },
