@@ -391,6 +391,19 @@ export function wireEngine(app: GameApp): void {
   };
   app.engine.onLongPressEnd = () => app.inspector.hide();
 
+  // Touch hold on empty space, lifted without dragging: put the tool away, the
+  // touch stand-in for a desktop right-click or Escape. Inspect has nothing to
+  // put away, so its lift stays an ordinary tap. The engine closes a build press
+  // it swallows as a cancel (onActionCancel), so nothing is placed. A short
+  // toast says what happened, since a lift otherwise looks like a missed tap.
+  app.engine.onHoldEmpty = () => {
+    if (app.tool.type === "inspect") return false;
+    app.ui.selectTool({ type: "inspect" });
+    app.ui.toast("Tool put away. Pick another from Tools.", "info");
+    app.announce("Tool put away");
+    return true;
+  };
+
   // Right-click inspects whatever's under the cursor, whatever tool is held.
   app.engine.onSecondary = (pick) => app.selectPicked(pick());
   // In-world extend arrows on the selected elevator: drag an end to grow or

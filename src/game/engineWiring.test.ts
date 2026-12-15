@@ -66,6 +66,7 @@ describe("wireEngine installs all engine callbacks", () => {
       "onHover",
       "onLongPress",
       "onLongPressEnd",
+      "onHoldEmpty",
       "onSecondary",
       "onExtendTo",
       "onExtendEnd",
@@ -264,6 +265,32 @@ describe("onLongPress (touch peek)", () => {
     wireEngine(app);
     app.engine.onLongPressEnd!();
     expect(app.inspector.hide).toHaveBeenCalled();
+  });
+});
+
+describe("hold on empty space puts the tool away", () => {
+  it("drops a build tool back to Inspect, says so, and claims the lift", () => {
+    const app = makeApp({ type: "build", kind: "office" });
+    wireEngine(app);
+    expect(app.engine.onHoldEmpty!()).toBe(true);
+    expect(app.ui.selectTool).toHaveBeenCalledWith({ type: "inspect" });
+    expect(app.ui.toast).toHaveBeenCalledWith("Tool put away. Pick another from Tools.", "info");
+    expect(app.announce).toHaveBeenCalledWith("Tool put away");
+  });
+
+  it("puts away bulldoze too", () => {
+    const app = makeApp({ type: "bulldoze" });
+    wireEngine(app);
+    expect(app.engine.onHoldEmpty!()).toBe(true);
+    expect(app.ui.selectTool).toHaveBeenCalledWith({ type: "inspect" });
+  });
+
+  it("leaves Inspect alone so its lift stays an ordinary tap", () => {
+    const app = makeApp({ type: "inspect" });
+    wireEngine(app);
+    expect(app.engine.onHoldEmpty!()).toBe(false);
+    expect(app.ui.selectTool).not.toHaveBeenCalled();
+    expect(app.ui.toast).not.toHaveBeenCalled();
   });
 });
 
